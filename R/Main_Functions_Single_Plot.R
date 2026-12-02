@@ -2035,8 +2035,12 @@ Single_Plot<- function(Data = NULL,
     )
   }
 
-  Plot_Outcome <- .maybe_clean_y_labels(Plot_Outcome)
 
+  #This gets rid of integers but destroys log scaling
+  #Plot_Outcome <- .maybe_clean_y_labels(Plot_Outcome)
+
+
+  message("Past maybe")
 
   if (is_called_by_regional_plot) { # need separate defaults here due to scaling
 
