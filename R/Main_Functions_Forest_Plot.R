@@ -179,6 +179,8 @@
         Lead_Studies = NULL,
         PDF = FALSE,
         REF = TRUE,
+        CI_Line_Colour = "black",
+        LOG10X_Values = FALSE,
         Unprocessed = FALSE,
         Verbose = FALSE
 
@@ -670,6 +672,8 @@
 
       Data$OR    <- Data[[OR_Column]]
       Data$OR_SE <- Data[[SE_Column]]
+
+    #  Data$OR <- log10(Data$OR)
 
       # Calculate BETA and BETA_SE
 
@@ -1332,8 +1336,12 @@
 
       # Assigned OR to BETA earlier.
 
-      res$LL <- res$OR * exp(-1.96 * res$OR_SE)
-      res$UL <- res$OR * exp(1.96 * res$OR_SE)
+    # res$LL <- res$OR * exp(-1.96 * res$OR_SE)
+    # res$UL <- res$OR * exp(1.96 * res$OR_SE)
+    # This is delta ^ - okay but not assymetrical on linear
+
+      res$LL <- exp(res$BETA - 1.96 * res$BETA_SE)
+      res$UL <- exp(res$BETA + 1.96 * res$BETA_SE)
 
     }
 
@@ -1746,8 +1754,14 @@
 
   else{
 
-    res$ci_lower <- res$beta - (1.96 * res$se)
-    res$ci_upper <- res$beta + (1.96 * res$se)
+  #  res$ci_lower <- res$beta - (1.96 * res$se)
+  #  res$ci_upper <- res$beta + (1.96 * res$se)
+
+  #  res$ci_lower <- exp(res$beta - 1.96 * res$se)
+   # res$ci_upper <- exp(res$beta + 1.96 * res$se)
+
+    res$ci_lower <- res$beta * exp(-1.96 * res$se)
+    res$ci_upper <- res$beta * exp( 1.96 * res$se)
 
   }
 
@@ -2545,13 +2559,33 @@
 
   {
 
-    vline_df <- res |>
-      dplyr::distinct(outer, inner) |>
-      dplyr::arrange(outer, inner) |>
-      dplyr::mutate(
-        vline = ifelse(trimws(inner) != "-a-aaarModel", 1, NA_real_)
+    if(LOG10X_Values == TRUE)
 
-      )
+    {
+
+
+      vline_df <- res |>
+        dplyr::distinct(outer, inner) |>
+        dplyr::arrange(outer, inner) |>
+        dplyr::mutate(
+          vline = ifelse(trimws(inner) != "-a-aaarModel", log10(1), NA_real_)
+
+        )
+
+    }else{
+
+
+      vline_df <- res |>
+        dplyr::distinct(outer, inner) |>
+        dplyr::arrange(outer, inner) |>
+        dplyr::mutate(
+          vline = ifelse(trimws(inner) != "-a-aaarModel", 1, NA_real_)
+
+        )
+
+    }
+
+
 
   }else{
 
@@ -2565,6 +2599,16 @@
   }
 
   message("Creating middle plot")
+
+  if(LOG10X_Values == TRUE)
+
+  {
+
+    res$beta <- log10(res$beta)
+    res$ci_lower <- log10(res$ci_lower)
+    res$ci_upper <- log10(res$ci_upper)
+
+  }
 
   mid <- ggplot2::ggplot(res, ggplot2::aes(x = beta, y )) +
 
@@ -2589,7 +2633,7 @@
     ggplot2::scale_y_discrete(position = "bottom")+
 
     ggplot2::geom_errorbarh(ggplot2::aes(xmin = ci_lower, xmax = ci_upper),
-                            height = CI_Line_Height, size = CI_Line_Size, color = "black") +
+                            height = CI_Line_Height, size = CI_Line_Size, color = CI_Line_Colour) +
 
     ggplot2::theme(
 
@@ -2612,6 +2656,9 @@
       plot.margin = ggplot2::unit(c(0.0, 0.0, 0.0, 0.0), "cm")
 
     )
+
+
+
 
   if(is.null(Null_Line_Colour))
 
@@ -2673,6 +2720,8 @@
 
   )
 
+
+
   if(Legend_On == TRUE)
 
   {
@@ -2716,6 +2765,9 @@
 
   )
 
+
+
+
   if(X_Axis_Label == T)
 
   {
@@ -2732,6 +2784,7 @@
     mid <- mid + ggplot2::xlab(" ")
 
   }
+
 
   message("Determining X axis format")
 
@@ -2782,6 +2835,8 @@
     breaks
 
   }
+
+
 
   mid <- (function(
 
@@ -2885,6 +2940,8 @@
 
   }
 
+
+
   if(Legend_On == TRUE)
 
   {
@@ -2901,6 +2958,9 @@
       )
 
   }
+
+
+
 
   message("Final overall formatting and combining")
 

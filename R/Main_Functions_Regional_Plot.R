@@ -2076,15 +2076,20 @@ Regional_Plot <- function(Data = NULL,
 
         }
 
-      if(Auto_LD == FALSE)
+      # if(Auto_LD == FALSE)
+      #
+      # {
+      #
+      #   message("No LD legend required")
+      #
+      #   p <- p + ggplot2::theme(legend.position = "none")
+      #
+      # }
 
-      {
-
-        message("No LD legend required")
-
-        p <- p + ggplot2::theme(legend.position = "none")
-
-      }
+          if (!isTRUE(use_LD) || !isTRUE(LD_Legend_On)) {
+            message("No LD legend required")
+            p <- p + ggplot2::theme(legend.position = "none")
+          }
 
         }))
 
@@ -2807,7 +2812,43 @@ Regional_Plot <- function(Data = NULL,
           p2$scales$add(sc_fill)
         }
 
-        p2 + ggplot2::guides(fill = "none")
+        if (isTRUE(use_LD) && isTRUE(LD_Legend_On)) {
+
+          cats_present <- levels(droplevels(p2$data$LD_Bin))
+
+          legend_shapes <- ifelse(cats_present == "Lead", 18, 21)
+
+          legend_colours <- ifelse(
+            cats_present == "Lead",
+            Colour_Of_Diamond,
+            "black"
+          )
+
+          p2 <- p2 +
+            ggplot2::guides(
+              fill = ggplot2::guide_legend(
+                title = LD_Legend_Title,
+                override.aes = list(
+                  shape = legend_shapes,
+                  colour = legend_colours,
+                  size = 7,
+                  stroke = 1
+                )
+              ),
+              colour = "none"
+            )
+
+        } else {
+
+          p2 <- p2 +
+            ggplot2::guides(
+              fill = "none",
+              colour = "none"
+            )
+
+        }
+
+        p2
       }
 
       p <- outline_existing_points_skip_highlights(p, stroke = 2, skip_n_max = 5)

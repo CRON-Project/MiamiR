@@ -491,7 +491,13 @@
 
   }
 
-  Top_Data[Top_Chromosome_Column] <- NULL # weird character too much space
+ # print(Top_Chromosome_Column)
+  #print(colnames(Top_Data))
+  #Top_Data[Top_Chromosome_Column] <- NULL # weird character too much space
+
+  if (!identical(Top_Chromosome_Column, "CHROM")) {
+    Top_Data[[Top_Chromosome_Column]] <- NULL
+  }
 
   if(nrow(unique_in_top) != 0)
 
@@ -550,7 +556,11 @@
 
   }
 
-  Bottom_Data[Bottom_Chromosome_Column] <- NULL # weird character too much space
+  #Bottom_Data[Bottom_Chromosome_Column] <- NULL # weird character too much space
+
+  if (!identical(Bottom_Chromosome_Column, "CHROM")) {
+    Bottom_Data[[Bottom_Chromosome_Column]] <- NULL
+  }
 
   # Don't need this later anyway
 

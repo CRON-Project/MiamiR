@@ -482,9 +482,13 @@ Single_Plot<- function(Data = NULL,
 
     vc <- as.character(v)
 
-    idx23 <- (vc == "23") | (vc == "23L")
-    idx24 <- (vc == "24") | (vc == "24L")
-    idx25 <- (vc == "25") | (vc == "25L")
+    idx23 <- !is.na(vc) & (vc == "23" | vc == "23L")
+    idx24 <- !is.na(vc) & (vc == "24" | vc == "24L")
+    idx25 <- !is.na(vc) & (vc == "25" | vc == "25L")
+
+   # idx23 <- (vc == "23") | (vc == "23L")
+  #  idx24 <- (vc == "24") | (vc == "24L")
+  #  idx25 <- (vc == "25") | (vc == "25L")
 
     if (any(idx23)) vc[idx23] <- "X"
 
@@ -595,6 +599,12 @@ Single_Plot<- function(Data = NULL,
 
   ch <- Chromosome_Column
   vals <- as.character(Data[[ch]])
+
+  #
+  keep_chr <- !is.na(vals) & nzchar(vals)
+
+  Data <- Data[keep_chr, , drop = FALSE]
+  vals <- vals[keep_chr]
 
   desired <- c(as.character(1:22), "X", "Y", "M")       # canonical order
   present <- unique(vals)
@@ -762,7 +772,8 @@ Single_Plot<- function(Data = NULL,
 
     # Label only the lead rows that pass threshold — no POS==min_pos_vec scan
 
-    thr <- 5e-8
+    #thr <- 5e-8
+    thr <- Sig_Threshold
     lab <- rep_len("", nrow(Data))
 
     lead_ok <- P[lead_row] < thr
@@ -2015,7 +2026,8 @@ Single_Plot<- function(Data = NULL,
 
     p + ggplot2::scale_y_continuous(
       labels = function(x) {
-        is_int <- abs(x - round(x)) <= tol
+       # is_int <- abs(x - round(x)) <= tol
+        is_int <- !is.na(x) & abs(x - round(x)) <= tol
         out <- rep("", length(x))
         out[is_int] <- formatC(round(x[is_int], 0), format = "f", digits = 0)
         out
@@ -2090,13 +2102,25 @@ Single_Plot<- function(Data = NULL,
 
     }
 
-  idx <- which(vapply(d$scales$scales, function(s) "y" %in% s$aesthetics, logical(1)))[1]
+ # idx <- which(vapply(d$scales$scales, function(s) "y" %in% s$aesthetics, logical(1)))[1]
+
+  idx <- which(vapply(
+    Plot_Outcome$scales$scales,
+    function(s) "y" %in% s$aesthetics,
+    logical(1)
+  ))[1]
+
+
+ # if (!is.na(idx)) {
+
+ #   d$scales$scales[[idx]]$expand <- ggplot2::expansion(mult = y_mult)
+
+ # }
 
   if (!is.na(idx)) {
-
-    d$scales$scales[[idx]]$expand <- ggplot2::expansion(mult = y_mult)
-
-   }
+    Plot_Outcome$scales$scales[[idx]]$expand <-
+      ggplot2::expansion(mult = y_mult)
+  }
 
   }
 
