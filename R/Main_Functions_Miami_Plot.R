@@ -266,7 +266,45 @@
   Top_Data$GENPOS <- Top_Data[[Position_Column]]
   Top_Data$ID <- Top_Data[[SNP_ID_Column]]
 
-  Top_Data$P <- Top_Data[[PValue_Column]]
+  .to_raw_p <- function(x, column_name, dataset_name) {
+
+    x <- suppressWarnings(as.numeric(as.character(x)))
+
+    if (grepl("log", column_name, ignore.case = TRUE)) {
+
+      message(
+        dataset_name, ": converting ", column_name,
+        " from -log10(P) to raw P; Miami_Plot will store the result as P"
+      )
+
+      p <- 10^(-x)
+
+      # Avoid exact zero values failing downstream probability checks
+      p[is.finite(p) & p == 0] <- .Machine$double.xmin
+
+    } else {
+
+      message(
+        dataset_name, ": using ", column_name,
+        " as raw P; Miami_Plot will store it as P"
+      )
+
+      p <- x
+
+    }
+
+    p
+  }
+
+  Top_Data$P <- .to_raw_p(
+    Top_Data[[PValue_Column]],
+    PValue_Column,
+    "Top_Data"
+  )
+
+ # Top_Data$P <- Top_Data[[PValue_Column]]
+
+
   Top_Data$ALLELE0 <- Top_Data[[Ref_Allele_Column]]
   Top_Data$ALLELE1 <- Top_Data[[Alt_Allele_Column]]
 
@@ -370,7 +408,15 @@
   Bottom_Data$GENPOS <- Bottom_Data[[Position_Column]]
   Bottom_Data$ID <- Bottom_Data[[SNP_ID_Column]]
 
-  Bottom_Data$P <- Bottom_Data[[PValue_Column]]
+#  Bottom_Data$P <- Bottom_Data[[PValue_Column]]
+
+  Bottom_Data$P <- .to_raw_p(
+    Bottom_Data[[PValue_Column]],
+    PValue_Column,
+    "Bottom_Data"
+  )
+
+
   Bottom_Data$ALLELE0 <- Bottom_Data[[Ref_Allele_Column]]
   Bottom_Data$ALLELE1 <- Bottom_Data[[Alt_Allele_Column]]
 
